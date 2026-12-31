@@ -27,7 +27,7 @@ InboxPilot AI implements a deterministic, inspectable **human-in-the-loop (HITL)
 
 ```text
 inboxpilot-ai/
-├── main.py                     # CLI entrypoint (--input, --output-dir)
+├── main.py                     # CLI & Vercel WSGI entrypoint (`app`, `application`, `--serve`)
 ├── src/
 │   ├── __init__.py
 │   ├── privacy.py              # Aadhaar detection, redaction, safe log/error filtering
@@ -35,10 +35,12 @@ inboxpilot-ai/
 │   ├── classifier.py           # 9-category English & Hinglish intent classifier + confidence
 │   ├── risk.py                 # Operational risk, urgency, and HITL escalation rules
 │   ├── response_generator.py   # Strictly grounded response draft generation + PII guard
-│   └── pipeline.py             # Input validation, duplicate grouping, JSON/CSV report writers
+│   ├── pipeline.py             # Input validation, duplicate grouping, JSON/CSV report writers
+│   └── web.py                  # Standard-library WSGI HITL review dashboard & read-only API
 ├── tests/
 │   ├── test_inboxpilot.py      # End-to-end acceptance tests across all 24 emails & edge cases
-│   └── test_modules.py         # Unit tests for privacy, extraction, categories, confidence vs risk
+│   ├── test_modules.py         # Unit tests for privacy, extraction, categories, confidence vs risk
+│   └── test_web.py             # WSGI dashboard, API, and privacy tests
 ├── data/
 │   └── client-inbox.json       # Sample dataset (24 emails, 13 service tickets)
 ├── output/
@@ -89,6 +91,14 @@ python main.py --input data/client-inbox.json --output-dir output
 On success, the command writes:
 - `output/inboxpilot-results.json`
 - `output/inboxpilot-report.csv`
+
+### Local Web Review Dashboard / Vercel WSGI Entrypoint
+
+`main.py` also exports a standard-library PEP 3333 WSGI `app` (and `application`) for Vercel's Python runtime (`GET /`, `GET /api/results`, `GET /api/health`, `POST /api/triage`). To preview the read-only HITL review dashboard locally:
+
+```bash
+python main.py --serve --port 8000
+```
 
 ## Testing Instructions
 
