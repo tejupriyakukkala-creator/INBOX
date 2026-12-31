@@ -1,0 +1,2 @@
+# Core runtime uses Python standard library only.
+pytest>=8.0.0
